@@ -53,15 +53,15 @@ You're using PostgreSQL locally via pgAdmin. Open the **Query Tool** on the defa
 auth_db, property_db, visit_db, inquiry_db
 ```
 
-Each service's `application.yml` is preconfigured with:
+Each service's `application.properties` uses `DB_PASSWORD` (default: `harsha`):
 ```
 username: postgres
-password: Vanitas@41
+password: harsha
 ```
 **Note:** you said your pgAdmin username is "postgre" — PostgreSQL's default
 superuser account is normally named `postgres` (with an `s`), so I used that.
 If your actual role really is named `postgre`, change the `username:` line in
-all four `application.yml` files (`auth-service`, `property-service`,
+all four `application.properties` files (`auth-service`, `property-service`,
 `visit-service`, `inquiry-service`) to match.
 
 Tables are auto-created by Hibernate (`ddl-auto: update`) the first time each
@@ -115,6 +115,11 @@ Flow to try it end-to-end:
 | POST | `/api/inquiries` | CLIENT | `{propertyId, message}` — validates property, attaches related visits |
 | GET | `/api/inquiries` | any | client sees own, agent sees all |
 
+For ready-to-run requests for every API route (including the individual GET-by-ID
+and property-visit routes), open [`requests.http`](./requests.http) in VS Code
+with the REST Client extension. Run the login requests first to populate the
+agent and client bearer tokens.
+
 All endpoints except `/api/auth/**` require `Authorization: Bearer <token>`.
 
 ## Project layout
@@ -141,4 +146,4 @@ real-estate-platform/
   default) — scale a service by starting a second instance on a different port;
   Eureka + the gateway will balance across both automatically.
 - For production you'd move the hardcoded JWT secret and DB password into
-  environment variables / a config server instead of `application.yml`.
+  environment variables / a config server instead of `application.properties`.

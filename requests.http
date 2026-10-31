@@ -1,0 +1,133 @@
+@baseUrl = http://localhost:8000
+@agentToken = {{agentLogin.response.body.token}}
+@clientToken = {{clientLogin.response.body.token}}
+@propertyId = 1
+@visitId = 1
+@inquiryId = 1
+
+### Register an agent (change username if it already exists)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "agent1",
+  "password": "Password123!",
+  "role": "AGENT"
+}
+
+### Log in as agent
+# @name agentLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "agent1",
+  "password": "Password123!"
+}
+
+### Register a client (change username if it already exists)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "client1",
+  "password": "Password123!",
+  "role": "CLIENT"
+}
+
+### Log in as client
+# @name clientLogin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "client1",
+  "password": "Password123!"
+}
+
+### List properties (any authenticated user)
+GET {{baseUrl}}/api/properties
+Authorization: Bearer {{clientToken}}
+
+### Get a property by ID
+GET {{baseUrl}}/api/properties/{{propertyId}}
+Authorization: Bearer {{clientToken}}
+
+### Create a property (agent)
+POST {{baseUrl}}/api/properties
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+  "location": "123 Example Street",
+  "price": 350000,
+  "type": "Apartment"
+}
+
+### Update a property (agent)
+PUT {{baseUrl}}/api/properties/{{propertyId}}
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+  "location": "123 Example Street, Unit 4",
+  "price": 365000,
+  "type": "Apartment"
+}
+
+### Update property status (agent)
+PATCH {{baseUrl}}/api/properties/{{propertyId}}/status
+Authorization: Bearer {{agentToken}}
+Content-Type: application/json
+
+{
+  "status": "AVAILABLE"
+}
+
+### Delete a property (agent)
+DELETE {{baseUrl}}/api/properties/{{propertyId}}
+Authorization: Bearer {{agentToken}}
+
+### Schedule a visit (client)
+POST {{baseUrl}}/api/visits
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "propertyId": {{propertyId}},
+  "visitDate": "2030-01-15T10:00:00"
+}
+
+### List visits (client sees own; agent sees all)
+GET {{baseUrl}}/api/visits
+Authorization: Bearer {{clientToken}}
+
+### List visits for a property
+GET {{baseUrl}}/api/visits/property/{{propertyId}}
+Authorization: Bearer {{agentToken}}
+
+### Get a visit by ID
+GET {{baseUrl}}/api/visits/{{visitId}}
+Authorization: Bearer {{clientToken}}
+
+### Cancel a visit (client can cancel own; agent can cancel any)
+DELETE {{baseUrl}}/api/visits/{{visitId}}
+Authorization: Bearer {{clientToken}}
+
+### Create an inquiry (client)
+POST {{baseUrl}}/api/inquiries
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "propertyId": {{propertyId}},
+  "message": "I would like more information about this property."
+}
+
+### List inquiries (client sees own; agent sees all)
+GET {{baseUrl}}/api/inquiries
+Authorization: Bearer {{agentToken}}
+
+### Get an inquiry by ID
+GET {{baseUrl}}/api/inquiries/{{inquiryId}}
+Authorization: Bearer {{clientToken}}
