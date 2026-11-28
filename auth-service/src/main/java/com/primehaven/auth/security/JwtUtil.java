@@ -8,13 +8,6 @@ import org.springframework.stereotype.Component;
 import javax.crypto.SecretKey;
 import java.util.Date;
 
-/**
- * Shared JWT secret across all PrimeHaven services so that a token issued
- * here by auth-service can be validated by property-service, visit-service
- * and inquiry-service without a shared library.
- *
- * IMPORTANT: keep JWT_SECRET identical in every service's application.properties.
- */
 @Component
 public class JwtUtil {
 
